@@ -4,6 +4,12 @@ A modern, responsive hospital appointment booking web app with three roles: **Pa
 
 Built with **React** (Vite), **Firebase Authentication**, **Cloud Firestore**, and ready for **Firebase Hosting**.
 
+## 🌐 Live Website
+
+Access the deployed app on any device:
+
+**https://hospital-appointment-sys-d1e97.web.app**
+
 ## Features
 
 ### Patient
