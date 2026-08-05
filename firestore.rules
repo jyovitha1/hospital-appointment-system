@@ -1,0 +1,62 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper: user role lookup
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isRole(role) {
+      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+
+    function isSelf(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function ownsAppointment() {
+      return resource.data.patientId == request.auth.uid;
+    }
+
+    function isDoctorOfAppointment() {
+      return resource.data.doctorEmail == request.auth.token.email;
+    }
+
+    match /users/{userId} {
+      allow read: if isSelf(userId) || isRole('doctor') || isRole('admin');
+      allow create: if isSelf(userId);
+      allow update: if isSelf(userId) || isRole('admin');
+      allow delete: if isRole('admin');
+    }
+
+    match /specialties/{specialtyId} {
+      allow read: if isSignedIn();
+      allow write: if isRole('admin');
+    }
+
+    match /doctors/{doctorId} {
+      allow read: if isSignedIn();
+      allow write: if isRole('admin');
+    }
+
+    match /hospitals/{hospitalId} {
+      allow read: if isSignedIn();
+      allow write: if isRole('admin');
+    }
+
+    match /slots/{slotId} {
+      allow read: if isSignedIn();
+      allow create: if isRole('doctor');
+      allow update: if isRole('doctor') || isRole('admin');
+      allow delete: if isRole('doctor') || isRole('admin');
+    }
+
+    match /appointments/{appointmentId} {
+      allow read: if ownsAppointment() || isDoctorOfAppointment() || isRole('admin');
+      allow create: if isRole('patient') && request.resource.data.patientId == request.auth.uid;
+      allow update: if ownsAppointment() || isDoctorOfAppointment() || isRole('admin');
+      allow delete: if isRole('admin');
+    }
+  }
+}

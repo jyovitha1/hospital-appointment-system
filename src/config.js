@@ -1,0 +1,1 @@
+export const DOCTOR_INVITE_CODE = 'MED2026'
